@@ -127,7 +127,7 @@ export default function DashboardPage() {
             {/* History Button (Clock Icon) */}
             <button
               onClick={() => router.push('/history')}
-              className="text-textMuted hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors hidden sm:flex"
+              className="text-textMuted hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors flex"
               title="Interview History"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -148,11 +148,11 @@ export default function DashboardPage() {
             {/* Manage Resume Button */}
             <button
               onClick={() => router.push('/resume')}
-              className="bg-surfaceHover hover:bg-white/10 text-textMain text-sm font-semibold px-4 py-2 rounded-lg border border-white/10 transition-colors hidden sm:flex items-center gap-2"
+              className="bg-surfaceHover hover:bg-white/10 text-textMain sm:text-sm font-semibold p-2 sm:px-4 sm:py-2 rounded-lg border border-white/10 transition-colors flex items-center gap-2"
               title="Update your resume to refresh AI skills"
             >
-              <svg className="w-4 h-4 text-textMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-              Manage Resume
+              <svg className="w-5 h-5 sm:w-4 sm:h-4 text-textMuted sm:text-textMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+              <span className="hidden sm:inline">Manage Resume</span>
             </button>
 
             {/* New Interview Button */}
