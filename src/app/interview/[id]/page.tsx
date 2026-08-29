@@ -139,9 +139,15 @@ export default function InterviewRoomPage() {
         recognition.onend = () => {
           if (isRecordingRef.current) {
             // User hasn't pressed stop — Chrome auto-stopped due to silence, restart it
-            try {
-              recognition.start();
-            } catch {}
+            setTimeout(() => {
+              try {
+                if (isRecordingRef.current) {
+                  recognition.start();
+                }
+              } catch (e) {
+                console.error('Failed to restart speech recognition', e);
+              }
+            }, 250); // 250ms delay to prevent InvalidStateError
           } else {
             setIsRecording(false);
           }
