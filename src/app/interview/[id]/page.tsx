@@ -75,8 +75,14 @@ export default function InterviewRoomPage() {
     const fetchInterview = async () => {
       try {
         const res = await api.get(`/interview/${interviewId}`);
-        const fetchedQuestions: InterviewQuestion[] = res.data.interview.questions || [];
+        const interview = res.data.interview;
+        const fetchedQuestions: InterviewQuestion[] = interview.questions || [];
         setQuestions(fetchedQuestions);
+        
+        // Set timer from the interview's actual duration (stored in minutes)
+        if (interview.duration) {
+          setTimeLeft(interview.duration * 60);
+        }
       } catch (err) {
         console.error('Failed to fetch interview questions', err);
       } finally {
