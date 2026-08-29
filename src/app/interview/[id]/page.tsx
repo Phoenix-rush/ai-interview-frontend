@@ -92,6 +92,9 @@ export default function InterviewRoomPage() {
     fetchInterview();
   }, [interviewId]);
 
+  const isRecordingRef = useRef(false);
+  const accumulatedTranscriptRef = useRef('');
+
   // --- Voice setup ---
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -103,14 +106,47 @@ export default function InterviewRoomPage() {
         recognition.lang = 'en-IN';
 
         recognition.onresult = (event: any) => {
-          let currentTranscript = '';
+          let interimTranscript = '';
+          let finalChunk = '';
+
           for (let i = event.resultIndex; i < event.results.length; i++) {
-            currentTranscript += event.results[i][0].transcript;
+            const text = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalChunk += text + ' ';
+            } else {
+              interimTranscript += text;
+            }
           }
-          setTranscript(currentTranscript);
+
+          // Accumulate final results
+          if (finalChunk) {
+            accumulatedTranscriptRef.current += finalChunk;
+          }
+
+          // Show accumulated + current interim
+          setTranscript(accumulatedTranscriptRef.current + interimTranscript);
         };
-        recognition.onerror = () => setIsRecording(false);
-        recognition.onend = () => setIsRecording(false);
+
+        recognition.onerror = (event: any) => {
+          // Only stop on fatal errors, ignore 'no-speech' and 'aborted'
+          if (event.error !== 'no-speech' && event.error !== 'aborted') {
+            isRecordingRef.current = false;
+            setIsRecording(false);
+          }
+        };
+
+        // Auto-restart when Chrome kills it due to silence
+        recognition.onend = () => {
+          if (isRecordingRef.current) {
+            // User hasn't pressed stop — Chrome auto-stopped due to silence, restart it
+            try {
+              recognition.start();
+            } catch {}
+          } else {
+            setIsRecording(false);
+          }
+        };
+
         recognitionRef.current = recognition;
       } else {
         console.warn('Speech recognition is not supported in this browser. Please use Chrome.');
@@ -203,14 +239,17 @@ export default function InterviewRoomPage() {
 
   const toggleRecording = () => {
     if (isRecording) {
+      isRecordingRef.current = false; // Mark intentional stop
       recognitionRef.current?.stop();
       setIsRecording(false);
       saveAnswer(transcript, false);
     } else {
       setTranscript('');
+      accumulatedTranscriptRef.current = ''; // Reset accumulation
       window.speechSynthesis.cancel();
       setIsAiSpeaking(false);
       try {
+        isRecordingRef.current = true; // Mark intentional start
         recognitionRef.current?.start();
         recordingStartRef.current = Date.now();
         setIsRecording(true);
@@ -220,22 +259,26 @@ export default function InterviewRoomPage() {
 
   const goToNextQuestion = () => {
     if (currentQuestionIndex < questions.length - 1) {
+      isRecordingRef.current = false;
       try {
         recognitionRef.current?.stop();
       } catch {}
       setIsRecording(false);
       setTranscript('');
+      accumulatedTranscriptRef.current = '';
       setCurrentQuestionIndex((i) => i + 1);
     }
   };
 
   const handleSkipQuestion = async () => {
+    isRecordingRef.current = false;
     try {
       recognitionRef.current?.stop();
     } catch {}
     setIsRecording(false);
     await saveAnswer('', true);
     setTranscript('');
+    accumulatedTranscriptRef.current = '';
     goToNextQuestion();
   };
 
@@ -243,6 +286,7 @@ export default function InterviewRoomPage() {
   const endInterview = async () => {
     if (isEnding) return;
     setIsEnding(true);
+    isRecordingRef.current = false;
 
     try {
       recognitionRef.current?.stop();
